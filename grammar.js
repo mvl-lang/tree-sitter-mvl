@@ -382,11 +382,13 @@ export default grammar({
     // keyword or stdlib label — it is spelled by its *absence* — and `Clean`
     // appears nowhere in the spec. The four capability labels from #931 were
     // missing. See mvl-lang/tree-sitter-mvl#1.
+    // DO NOT EDIT THIS BLOCK BY HAND. Generated from mvl-spec
+    // grammar/grammar.ebnf by tools/generators/gen_tree_sitter.py. Run
+    // tools/generators/regen-all.sh after editing the grammar.
     security_label: ($) =>
       choice(
         "Tainted",
         "Secret",
-        // Capability labels (#931)
         "ConfigPath",
         "DbUrl",
         "ApiEndpoint",
