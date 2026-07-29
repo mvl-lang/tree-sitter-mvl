@@ -492,6 +492,11 @@ export default grammar({
     statement: ($) =>
       choice(
         $.let_stmt,
+        // `ghost let` — specification-only binding, erased before codegen
+        // (EBNF:69, Phase 4 #627). ghost_let_stmt was defined below but
+        // referenced nowhere, so `ghost let` did not parse at all and "ghost"
+        // never became a token. Same dead-rule shape as relabel_expr.
+        $.ghost_let_stmt,
         $.assign_stmt,
         $.return_stmt,
         $.if_stmt,
@@ -637,7 +642,6 @@ export default grammar({
         $.construct_expr,
         $.actor_create_expr,
         $.select_expr,
-        $.concurrently_expr,
         $.fn_call_expr,
         $.grouped_expr,
         $.path_expr,
@@ -758,7 +762,10 @@ export default grammar({
       ),
 
     // Phase 8, #69: `concurrently { … }` — structured concurrency scope
-    concurrently_expr: ($) => seq("concurrently", $.block),
+    // `concurrently_expr` removed: "concurrently" existed only in this grammar.
+    // It is absent from mvl-spec grammar.ebnf, absent from keywords.yaml, and
+    // absent from the compiler entirely (no token, no parser production). It was
+    // a construct the language does not have, being offered to editors.
 
     // === Patterns ===
 

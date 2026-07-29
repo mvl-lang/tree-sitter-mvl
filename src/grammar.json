@@ -2265,6 +2265,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "ghost_let_stmt"
+        },
+        {
+          "type": "SYMBOL",
           "name": "assign_stmt"
         },
         {
@@ -3118,10 +3122,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "concurrently_expr"
-        },
-        {
-          "type": "SYMBOL",
           "name": "fn_call_expr"
         },
         {
@@ -3741,19 +3741,6 @@
           }
         ]
       }
-    },
-    "concurrently_expr": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "concurrently"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "block"
-        }
-      ]
     },
     "pattern": {
       "type": "CHOICE",
