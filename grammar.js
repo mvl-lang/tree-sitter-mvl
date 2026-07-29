@@ -276,9 +276,35 @@ export default grammar({
       seq("ghost", "let", $.pattern, ":", $.type_expr, "=", $.expr, ";"),
 
     // Refinement keywords used in expressions/predicates
-    decreases_expr: ($) => seq("decreases", $.expr),
-    forall_expr: ($) => seq("forall", $.identifier, ":", $.type_expr, ".", $.expr),
-    exists_expr: ($) => seq("exists", $.identifier, ":", $.type_expr, ".", $.expr),
+    decreases_expr: ($) => seq("decreases", $.ref_expr),
+    // Bounded quantifiers (#1915) — matches the EBNF grammar; the unbounded
+    // `IDENT ":" type_expr "." expr` form was rejected under the same issue.
+    forall_expr: ($) =>
+      seq(
+        "forall",
+        $.identifier,
+        "in",
+        "[",
+        $.integer_literal,
+        "..",
+        $.integer_literal,
+        "]",
+        ".",
+        $.ref_expr
+      ),
+    exists_expr: ($) =>
+      seq(
+        "exists",
+        $.identifier,
+        "in",
+        "[",
+        $.integer_literal,
+        "..",
+        $.integer_literal,
+        "]",
+        ".",
+        $.ref_expr
+      ),
 
     security_modifier: ($) => choice("public", "tainted", "secret"),
 
@@ -342,7 +368,30 @@ export default grammar({
 
     labeled_type: ($) => seq($.security_label, "[", $.type_expr, "]"),
 
-    security_label: ($) => choice("Public", "Tainted", "Secret", "Clean"),
+    // Mirrors mvl-spec grammar/keywords.yaml `stdlib_labels`. Keep in sync —
+    // ideally generated from it (mvl-lang/mvl-spec#2).
+    //
+    // This is a closed set only because a context-free grammar cannot express
+    // the EBNF's side condition (grammar.ebnf:141 `IDENT ∈ declared-label set`).
+    // User-declared labels (`label Foo;` then `Foo[T]`) still parse — they match
+    // `base_type`, which is `identifier [ "[" type_list "]" ]`. They simply do
+    // not get label-specific highlighting.
+    //
+    // Previously choice("Public", "Tainted", "Secret", "Clean"). Both `Public`
+    // and `Clean` were wrong: grammar.ebnf:139-140 states `Public` is NOT a
+    // keyword or stdlib label — it is spelled by its *absence* — and `Clean`
+    // appears nowhere in the spec. The four capability labels from #931 were
+    // missing. See mvl-lang/tree-sitter-mvl#1.
+    security_label: ($) =>
+      choice(
+        "Tainted",
+        "Secret",
+        // Capability labels (#931)
+        "ConfigPath",
+        "DbUrl",
+        "ApiEndpoint",
+        "AuditTarget"
+      ),
 
     refined_type: ($) => prec(1, seq($.base_type, "where", $.refinement)),
 
@@ -424,6 +473,9 @@ export default grammar({
     ref_atom: ($) =>
       choice(
         seq("len", "(", $.identifier, ")"),
+        seq("old", "(", $.ref_expr, ")"),
+        $.forall_expr,
+        $.exists_expr,
         seq("(", $.ref_expr, ")"),
         $.identifier,
         $.integer_literal,
@@ -489,7 +541,15 @@ export default grammar({
 
     for_stmt: ($) => seq("for", $.pattern, "in", $.expr, $.block),
 
-    while_stmt: ($) => seq("while", $.expr, $.block),
+    // Phase 3, #621: `invariant` clauses; Phase 5, #628: `decreases` termination measure.
+    while_stmt: ($) =>
+      seq(
+        "while",
+        $.expr,
+        repeat(seq("invariant", $.refinement)),
+        optional($.decreases_expr),
+        $.block
+      ),
 
     expr_stmt: ($) => seq($.expr, ";"),
 
@@ -506,9 +566,13 @@ export default grammar({
         ),
         // Postfix — checked coercion: `expr as Type` (#1324)
         $.as_expr,
-        // Member access: method call (must come before field access — more specific)
+        // Member access: method call.  Precedence bumped one above CALL so
+        // GLR consistently prefers `foo.bar(...)` over `foo.bar` followed by
+        // an outer `(...)` — the "outer paren" reading otherwise wins in some
+        // contexts (notably match-arm expressions), letting a `(y)` in a
+        // trailing `.concat(y)` be misparsed as a new arm's tuple pattern.
         prec.left(
-          PREC.CALL,
+          PREC.CALL + 1,
           seq(
             field("object", $.expr),
             ".",
@@ -565,8 +629,11 @@ export default grammar({
         $.match_expr,
         $.lambda_expr,
         $.block_expr,
-        $.declassify_expr,
-        $.sanitize_expr,
+        // #894 replaced declassify()/sanitize() with named relabel transitions.
+        // `relabel_expr` was added then but never wired into an expression
+        // choice, so `relabel trust(v, "TAG")` did not parse at all while the
+        // two removed constructs still did. See mvl-lang/tree-sitter-mvl#1.
+        $.relabel_expr,
         $.construct_expr,
         $.actor_create_expr,
         $.select_expr,
@@ -616,7 +683,13 @@ export default grammar({
         seq(
           field("type", $.identifier),
           "{",
-          repeat(seq(field("field", $.identifier), ":", $.expr, ",")),
+          optional(
+            seq(
+              seq(field("field", $.identifier), ":", $.expr),
+              repeat(seq(",", field("field", $.identifier), ":", $.expr)),
+              optional(",")
+            )
+          ),
           "}"
         )
       ),
@@ -634,11 +707,10 @@ export default grammar({
 
     grouped_expr: ($) => seq("(", $.expr, ")"),
 
-    declassify_expr: ($) => seq("declassify", "(", $.expr, ")"),
-
-    sanitize_expr: ($) => seq("sanitize", "(", $.expr, ")"),
-
-    label_decl: ($) => seq("label", $.identifier, ";"),
+    // `declassify_expr` and `sanitize_expr` were removed here: #894 deleted both
+    // constructs from the language in favour of named `relabel` transitions.
+    // `label_decl` was also defined twice in this file; the duplicate key silently
+    // shadowed the first and is gone. See mvl-lang/tree-sitter-mvl#1.
 
     relabel_expr: ($) =>
       seq("relabel", $.identifier, "(", $.expr, ",", $.expr, ")"),
@@ -712,17 +784,37 @@ export default grammar({
         $.err_pattern,
         $.constructor_pattern,
         $.struct_pattern,
+        $.path_pattern,
         $.identifier
       ),
 
+    // Qualified variant path — matches `Enum::Variant` as a standalone pattern
+    // (bare enum variants with no payload).  `constructor_pattern` /
+    // `struct_pattern` reuse the same one-or-two-segment head shape inline.
+    path_pattern: ($) => seq($.identifier, "::", $.identifier),
+
     constructor_pattern: ($) =>
-      seq($.identifier, "(", optional($.pattern_list), ")"),
+      seq(
+        $.identifier,
+        optional(seq("::", $.identifier)),
+        "(",
+        optional($.pattern_list),
+        ")"
+      ),
 
     struct_pattern: ($) =>
       seq(
         $.identifier,
+        optional(seq("::", $.identifier)),
         "{",
-        repeat(seq($.identifier, ":", $._base_pattern, ",")),
+        optional(
+          seq(
+            seq($.identifier, ":", $._base_pattern),
+            repeat(seq(",", $.identifier, ":", $._base_pattern)),
+            optional(",")
+          )
+        ),
+        optional(".."),
         "}"
       ),
 

@@ -260,7 +260,7 @@ Security-labeled field
 ===============================================================================
 
 type Credentials = struct {
-  username: Public[String],
+  username: String,
   password: Secret[String],
 }
 
@@ -275,11 +275,8 @@ type Credentials = struct {
           (field_decl
             (identifier)
             (type_expr
-              (labeled_type
-                (security_label)
-                (type_expr
-                  (base_type
-                    (identifier))))))
+              (base_type
+                (identifier))))
           (field_decl
             (identifier)
             (type_expr
@@ -604,11 +601,11 @@ total fn apply(f: fn(Int) -> Int, x: Int) -> Int {
               (identifier))))))))
 
 ===============================================================================
-sanitize and declassify
+relabel transition
 ===============================================================================
 
-total fn process(raw: Tainted[String]) -> Clean[String] {
-  let clean: Clean[String] = sanitize(raw);
+total fn process(raw: Tainted[String]) -> String {
+  let clean: String = relabel trust(raw, "INPUT-VALIDATED");
   return clean;
 }
 
@@ -630,26 +627,24 @@ total fn process(raw: Tainted[String]) -> Clean[String] {
                   (identifier)))))))
       (return_type
         (type_expr
-          (labeled_type
-            (security_label)
-            (type_expr
-              (base_type
-                (identifier))))))
+          (base_type
+            (identifier))))
       (block
         (statement
           (let_stmt
             (pattern
               (identifier))
             (type_expr
-              (labeled_type
-                (security_label)
-                (type_expr
-                  (base_type
-                    (identifier)))))
+              (base_type
+                (identifier)))
             (expr
-              (sanitize_expr
+              (relabel_expr
+                (identifier)
                 (expr
-                  (identifier))))))
+                  (identifier))
+                (expr
+                  (literal
+                    (string_literal)))))))
         (statement
           (return_stmt
             (expr
@@ -1023,3 +1018,185 @@ total fn mutate(x: Int) -> Unit {
                     (borrow_expr
                       (expr
                         (identifier)))))))))))))
+
+===============================================================================
+Match — qualified enum-variant constructor patterns
+===============================================================================
+
+fn f() -> Int {
+    match r {
+        Enum::A(x) => x,
+        Enum::B => 0,
+        _ => 1,
+    }
+}
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (fn_decl
+      (identifier)
+      (return_type
+        (type_expr
+          (base_type
+            (identifier))))
+      (block
+        (statement
+          (match_stmt
+            (expr
+              (identifier))
+            (match_arm
+              (pattern
+                (constructor_pattern
+                  (identifier)
+                  (identifier)
+                  (pattern_list
+                    (pattern
+                      (identifier)))))
+              (expr
+                (identifier)))
+            (match_arm
+              (pattern
+                (path_pattern
+                  (identifier)
+                  (identifier)))
+              (expr
+                (literal
+                  (integer_literal))))
+            (match_arm
+              (pattern)
+              (expr
+                (literal
+                  (integer_literal))))))))))
+
+===============================================================================
+Match — nested constructor patterns
+===============================================================================
+
+fn f() -> Int {
+    match r {
+        A::B(C::D(x)) => x,
+    }
+}
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (fn_decl
+      (identifier)
+      (return_type
+        (type_expr
+          (base_type
+            (identifier))))
+      (block
+        (statement
+          (match_stmt
+            (expr
+              (identifier))
+            (match_arm
+              (pattern
+                (constructor_pattern
+                  (identifier)
+                  (identifier)
+                  (pattern_list
+                    (pattern
+                      (constructor_pattern
+                        (identifier)
+                        (identifier)
+                        (pattern_list
+                          (pattern
+                            (identifier))))))))
+              (expr
+                (identifier)))))))))
+
+===============================================================================
+Match arm — method call chain in RHS expression
+===============================================================================
+
+fn f() -> Int {
+    match r {
+        A::B(t) => x.concat(foo(t.n)).concat(")"),
+        _ => 0,
+    }
+}
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (fn_decl
+      (identifier)
+      (return_type
+        (type_expr
+          (base_type
+            (identifier))))
+      (block
+        (statement
+          (match_stmt
+            (expr
+              (identifier))
+            (match_arm
+              (pattern
+                (constructor_pattern
+                  (identifier)
+                  (identifier)
+                  (pattern_list
+                    (pattern
+                      (identifier)))))
+              (expr
+                (expr
+                  (expr
+                    (identifier))
+                  (identifier)
+                  (arg_list
+                    (expr
+                      (fn_call_expr
+                        (identifier)
+                        (arg_list
+                          (expr
+                            (expr
+                              (identifier))
+                            (identifier)))))))
+                (identifier)
+                (arg_list
+                  (expr
+                    (literal
+                      (string_literal))))))
+            (match_arm
+              (pattern)
+              (expr
+                (literal
+                  (integer_literal))))))))))
+
+===============================================================================
+Struct construction — no trailing comma
+===============================================================================
+
+fn f() -> Point {
+    Point { x: 1, y: 2 }
+}
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (fn_decl
+      (identifier)
+      (return_type
+        (type_expr
+          (base_type
+            (identifier))))
+      (block
+        (expr
+          (construct_expr
+            (identifier)
+            (identifier)
+            (expr
+              (literal
+                (integer_literal)))
+            (identifier)
+            (expr
+              (literal
+                (integer_literal)))))))))

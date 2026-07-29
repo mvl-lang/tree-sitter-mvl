@@ -423,7 +423,7 @@
     }
   },
   {
-    "type": "declassify_expr",
+    "type": "decreases_expr",
     "named": true,
     "fields": {},
     "children": {
@@ -431,7 +431,7 @@
       "required": true,
       "types": [
         {
-          "type": "expr",
+          "type": "ref_expr",
           "named": true
         }
       ]
@@ -511,6 +511,29 @@
       "types": [
         {
           "type": "pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "exists_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "integer_literal",
+          "named": true
+        },
+        {
+          "type": "ref_expr",
           "named": true
         }
       ]
@@ -600,10 +623,6 @@
           "named": true
         },
         {
-          "type": "declassify_expr",
-          "named": true
-        },
-        {
           "type": "expr",
           "named": true
         },
@@ -640,7 +659,7 @@
           "named": true
         },
         {
-          "type": "sanitize_expr",
+          "type": "relabel_expr",
           "named": true
         },
         {
@@ -867,6 +886,29 @@
         },
         {
           "type": "pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "forall_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "integer_literal",
+          "named": true
+        },
+        {
+          "type": "ref_expr",
           "named": true
         }
       ]
@@ -1264,6 +1306,10 @@
           "named": true
         },
         {
+          "type": "path_pattern",
+          "named": true
+        },
+        {
           "type": "some_pattern",
           "named": true
         },
@@ -1336,6 +1382,21 @@
     }
   },
   {
+    "type": "path_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "pattern",
     "named": true,
     "fields": {},
@@ -1369,6 +1430,10 @@
         },
         {
           "type": "or_pattern",
+          "named": true
+        },
+        {
+          "type": "path_pattern",
           "named": true
         },
         {
@@ -1445,7 +1510,15 @@
       "required": true,
       "types": [
         {
+          "type": "exists_expr",
+          "named": true
+        },
+        {
           "type": "float_literal",
+          "named": true
+        },
+        {
+          "type": "forall_expr",
           "named": true
         },
         {
@@ -1547,6 +1620,25 @@
     }
   },
   {
+    "type": "relabel_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expr",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "result_type",
     "named": true,
     "fields": {},
@@ -1590,21 +1682,6 @@
         },
         {
           "type": "type_expr",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "sanitize_expr",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expr",
           "named": true
         }
       ]
@@ -1912,6 +1989,10 @@
           "named": true
         },
         {
+          "type": "path_pattern",
+          "named": true
+        },
+        {
           "type": "some_pattern",
           "named": true
         },
@@ -2193,7 +2274,15 @@
           "named": true
         },
         {
+          "type": "decreases_expr",
+          "named": true
+        },
+        {
           "type": "expr",
+          "named": true
+        },
+        {
+          "type": "refinement",
           "named": true
         }
       ]
@@ -2256,6 +2345,10 @@
     "named": false
   },
   {
+    "type": "..",
+    "named": false
+  },
+  {
     "type": "/",
     "named": false
   },
@@ -2312,7 +2405,19 @@
     "named": false
   },
   {
-    "type": "Clean",
+    "type": "ApiEndpoint",
+    "named": false
+  },
+  {
+    "type": "AuditTarget",
+    "named": false
+  },
+  {
+    "type": "ConfigPath",
+    "named": false
+  },
+  {
+    "type": "DbUrl",
     "named": false
   },
   {
@@ -2325,10 +2430,6 @@
   },
   {
     "type": "Option",
-    "named": false
-  },
-  {
-    "type": "Public",
     "named": false
   },
   {
@@ -2388,7 +2489,7 @@
     "named": false
   },
   {
-    "type": "declassify",
+    "type": "decreases",
     "named": false
   },
   {
@@ -2412,6 +2513,10 @@
     "named": false
   },
   {
+    "type": "exists",
+    "named": false
+  },
+  {
     "type": "extern",
     "named": false
   },
@@ -2429,6 +2534,10 @@
   },
   {
     "type": "for",
+    "named": false
+  },
+  {
+    "type": "forall",
     "named": false
   },
   {
@@ -2489,6 +2598,10 @@
     "named": true
   },
   {
+    "type": "old",
+    "named": false
+  },
+  {
     "type": "partial",
     "named": false
   },
@@ -2522,10 +2635,6 @@
   },
   {
     "type": "return",
-    "named": false
-  },
-  {
-    "type": "sanitize",
     "named": false
   },
   {
