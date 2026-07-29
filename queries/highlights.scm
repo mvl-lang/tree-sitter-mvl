@@ -87,8 +87,6 @@
   "with"
 ] @keyword.modifier
 
-(declassify_expr "declassify" @keyword.special)
-(sanitize_expr "sanitize" @keyword.special)
 
 ; ============================================================
 ; Capability annotations (ownership/isolation)

@@ -1650,10 +1650,6 @@
       "members": [
         {
           "type": "STRING",
-          "value": "Public"
-        },
-        {
-          "type": "STRING",
           "value": "Tainted"
         },
         {
@@ -1662,7 +1658,19 @@
         },
         {
           "type": "STRING",
-          "value": "Clean"
+          "value": "ConfigPath"
+        },
+        {
+          "type": "STRING",
+          "value": "DbUrl"
+        },
+        {
+          "type": "STRING",
+          "value": "ApiEndpoint"
+        },
+        {
+          "type": "STRING",
+          "value": "AuditTarget"
         }
       ]
     },
@@ -3094,11 +3102,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "declassify_expr"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "sanitize_expr"
+          "name": "relabel_expr"
         },
         {
           "type": "SYMBOL",
@@ -3488,48 +3492,6 @@
     "grouped_expr": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expr"
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
-    },
-    "declassify_expr": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "declassify"
-        },
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expr"
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
-    },
-    "sanitize_expr": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "sanitize"
-        },
         {
           "type": "STRING",
           "value": "("

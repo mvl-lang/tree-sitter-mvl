@@ -46,9 +46,9 @@ Function with effects and security labels
 ===============================================================================
 
 total fn safe_divide(
-    numerator: Public[Amount],
-    denominator: Public[NonZero],
-) -> Public[Float] {
+    numerator: Amount,
+    denominator: NonZero,
+) -> Float {
     numerator / denominator
 }
 
@@ -63,26 +63,17 @@ total fn safe_divide(
         (param
           (identifier)
           (type_expr
-            (labeled_type
-              (security_label)
-              (type_expr
-                (base_type
-                  (identifier))))))
+            (base_type
+              (identifier))))
         (param
           (identifier)
           (type_expr
-            (labeled_type
-              (security_label)
-              (type_expr
-                (base_type
-                  (identifier)))))))
+            (base_type
+              (identifier)))))
       (return_type
         (type_expr
-          (labeled_type
-            (security_label)
-            (type_expr
-              (base_type
-                (identifier))))))
+          (base_type
+            (identifier))))
       (block
         (expr
           (expr
@@ -127,7 +118,7 @@ Struct type with security-labeled fields
 
 type Session = struct {
     token: Secret[String],
-    user_id: Public[UserId],
+    user_id: UserId,
 }
 
 -------------------------------------------------------------------------------
@@ -149,11 +140,8 @@ type Session = struct {
           (field_decl
             (identifier)
             (type_expr
-              (labeled_type
-                (security_label)
-                (type_expr
-                  (base_type
-                    (identifier)))))))))))
+              (base_type
+                (identifier)))))))))
 
 ===============================================================================
 Function with match and path expressions

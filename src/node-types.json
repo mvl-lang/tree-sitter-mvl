@@ -423,21 +423,6 @@
     }
   },
   {
-    "type": "declassify_expr",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expr",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "decreases_expr",
     "named": true,
     "fields": {},
@@ -638,10 +623,6 @@
           "named": true
         },
         {
-          "type": "declassify_expr",
-          "named": true
-        },
-        {
           "type": "expr",
           "named": true
         },
@@ -678,7 +659,7 @@
           "named": true
         },
         {
-          "type": "sanitize_expr",
+          "type": "relabel_expr",
           "named": true
         },
         {
@@ -1639,6 +1620,25 @@
     }
   },
   {
+    "type": "relabel_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "expr",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "result_type",
     "named": true,
     "fields": {},
@@ -1682,21 +1682,6 @@
         },
         {
           "type": "type_expr",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "sanitize_expr",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "expr",
           "named": true
         }
       ]
@@ -2420,7 +2405,19 @@
     "named": false
   },
   {
-    "type": "Clean",
+    "type": "ApiEndpoint",
+    "named": false
+  },
+  {
+    "type": "AuditTarget",
+    "named": false
+  },
+  {
+    "type": "ConfigPath",
+    "named": false
+  },
+  {
+    "type": "DbUrl",
     "named": false
   },
   {
@@ -2433,10 +2430,6 @@
   },
   {
     "type": "Option",
-    "named": false
-  },
-  {
-    "type": "Public",
     "named": false
   },
   {
@@ -2493,10 +2486,6 @@
   },
   {
     "type": "consume",
-    "named": false
-  },
-  {
-    "type": "declassify",
     "named": false
   },
   {
@@ -2646,10 +2635,6 @@
   },
   {
     "type": "return",
-    "named": false
-  },
-  {
-    "type": "sanitize",
     "named": false
   },
   {

@@ -368,7 +368,30 @@ export default grammar({
 
     labeled_type: ($) => seq($.security_label, "[", $.type_expr, "]"),
 
-    security_label: ($) => choice("Public", "Tainted", "Secret", "Clean"),
+    // Mirrors mvl-spec grammar/keywords.yaml `stdlib_labels`. Keep in sync —
+    // ideally generated from it (mvl-lang/mvl-spec#2).
+    //
+    // This is a closed set only because a context-free grammar cannot express
+    // the EBNF's side condition (grammar.ebnf:141 `IDENT ∈ declared-label set`).
+    // User-declared labels (`label Foo;` then `Foo[T]`) still parse — they match
+    // `base_type`, which is `identifier [ "[" type_list "]" ]`. They simply do
+    // not get label-specific highlighting.
+    //
+    // Previously choice("Public", "Tainted", "Secret", "Clean"). Both `Public`
+    // and `Clean` were wrong: grammar.ebnf:139-140 states `Public` is NOT a
+    // keyword or stdlib label — it is spelled by its *absence* — and `Clean`
+    // appears nowhere in the spec. The four capability labels from #931 were
+    // missing. See mvl-lang/tree-sitter-mvl#1.
+    security_label: ($) =>
+      choice(
+        "Tainted",
+        "Secret",
+        // Capability labels (#931)
+        "ConfigPath",
+        "DbUrl",
+        "ApiEndpoint",
+        "AuditTarget"
+      ),
 
     refined_type: ($) => prec(1, seq($.base_type, "where", $.refinement)),
 
@@ -606,8 +629,11 @@ export default grammar({
         $.match_expr,
         $.lambda_expr,
         $.block_expr,
-        $.declassify_expr,
-        $.sanitize_expr,
+        // #894 replaced declassify()/sanitize() with named relabel transitions.
+        // `relabel_expr` was added then but never wired into an expression
+        // choice, so `relabel trust(v, "TAG")` did not parse at all while the
+        // two removed constructs still did. See mvl-lang/tree-sitter-mvl#1.
+        $.relabel_expr,
         $.construct_expr,
         $.actor_create_expr,
         $.select_expr,
@@ -681,11 +707,10 @@ export default grammar({
 
     grouped_expr: ($) => seq("(", $.expr, ")"),
 
-    declassify_expr: ($) => seq("declassify", "(", $.expr, ")"),
-
-    sanitize_expr: ($) => seq("sanitize", "(", $.expr, ")"),
-
-    label_decl: ($) => seq("label", $.identifier, ";"),
+    // `declassify_expr` and `sanitize_expr` were removed here: #894 deleted both
+    // constructs from the language in favour of named `relabel` transitions.
+    // `label_decl` was also defined twice in this file; the duplicate key silently
+    // shadowed the first and is gone. See mvl-lang/tree-sitter-mvl#1.
 
     relabel_expr: ($) =>
       seq("relabel", $.identifier, "(", $.expr, ",", $.expr, ")"),
