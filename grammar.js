@@ -47,9 +47,6 @@ export default grammar({
   // return-type refinement and a fn-level constraints clause is gone
   // (ADR-0053 — fn-level trait bounds removed).
   conflicts: ($) => [
-    // `return_type` retained pending audit; conservative to keep the
-    // GLR handling for return-position `where` predicate parsing.
-    [$.return_type],
     // `!` after fn_type's return type_expr: fn_type effects vs fn_decl effects
     [$.fn_type],
     // match/if as statement vs expression (syntactically identical;

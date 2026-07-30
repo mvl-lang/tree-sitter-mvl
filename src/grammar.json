@@ -4572,9 +4572,6 @@
   ],
   "conflicts": [
     [
-      "return_type"
-    ],
-    [
       "fn_type"
     ],
     [
