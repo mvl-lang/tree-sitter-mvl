@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  generate:
+    name: generate (parser.c matches grammar.js)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx tree-sitter generate
+      - name: Fail if generate changed committed output
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::tree-sitter generate produced a diff — src/parser.c, src/grammar.json, or src/node-types.json is stale. Run 'npx tree-sitter generate' and commit the result."
+            git diff --stat
+            exit 1
+          fi
+
+  test:
+    name: test (corpus parses)
+    runs-on: ubuntu-latest
+    needs: generate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx tree-sitter generate
+      - run: npx tree-sitter test
+
+  rust-binding:
+    name: rust binding builds and loads the grammar
+    runs-on: ubuntu-latest
+    needs: generate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # stable
+        with:
+          toolchain: stable
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx tree-sitter generate
+      - run: cargo test

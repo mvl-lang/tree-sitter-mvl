@@ -40,3 +40,7 @@ next-env.d.ts
 *.dylib
 *.dll
 /build/
+
+# rust — library crate, don't commit the resolved lockfile or build output
+/target/
+Cargo.lock
