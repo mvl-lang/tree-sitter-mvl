@@ -2,6 +2,42 @@
 
 ## [Unreleased]
 
+### Added
+
+- **CI** — this repo had none. Three jobs: `generate` fails if `tree-sitter
+  generate` produces any diff against committed `src/`; `test` runs the
+  corpus (42/42); `rust-binding` builds and tests the Rust binding.
+
+### Fixed
+
+- **`devDependencies.tree-sitter-cli` was `^0.22.0`; the committed `src/`
+  output was generated with `0.26.8`.** The old CLI couldn't even load the
+  current `grammar.js` ("Failed to load grammar.js"), and its test runner
+  rejected the committed parser with "Incompatible language version 15.
+  Expected minimum 13, maximum 14." Anyone following the declared toolchain
+  (`npm ci && npm test`) could not test this grammar at all. Pinned to
+  `0.26.8` — the version that actually produced what's committed — rather
+  than a floating range, so `generate` is reproducible until a version bump
+  is a deliberate, tested decision.
+- **`bindings/rust/lib.rs` imported `tree_sitter_language::LanguageFn`, but
+  `Cargo.toml` never declared that crate.** `cargo build` failed outright
+  (`unresolved import`). `Cargo.toml`'s `tree-sitter = ">=0.22.6"` had no
+  upper bound, so it resolved to `0.26.11`, which moved `LanguageFn` out
+  into its own `tree-sitter-language` crate — the binding template (already
+  written against 0.26.8, per its own doc comment) expected that, but the
+  manifest was never updated to match. Added `tree-sitter-language = "0.1"`
+  as the real dependency; moved `tree-sitter` itself to `dev-dependencies`
+  since the library only touches it in the binding's own test module —
+  matching the standard tree-sitter-cli binding template shape.
+- Added `package-lock.json` (there wasn't one — `npm ci` requires it) and
+  gitignored `Cargo.lock`/`target/` (library crate convention: don't commit
+  a resolved lockfile or build output for something meant to be depended on).
+
+Both fixes were latent since whenever `grammar.js`/`src/` were last
+regenerated with a global `tree-sitter` install newer than what the
+manifests declared — undetectable without CI, which is exactly why this
+had zero CI to begin with.
+
 ## [0.1.3] — 2026-07-22
 
 ### Fixed
