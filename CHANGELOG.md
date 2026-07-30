@@ -7,6 +7,23 @@
 - **CI** — this repo had none. Three jobs: `generate` fails if `tree-sitter
   generate` produces any diff against committed `src/`; `test` runs the
   corpus (42/42); `rust-binding` builds and tests the Rust binding.
+- Corpus test for return-position `where` refinements (`fn f(...) -> T where
+  P { ... }`) — the exact construct the removed `return_type` conflict
+  (below) existed to guard, and one that had never actually been tested.
+
+### Fixed
+
+- **`return_type`'s declared GLR conflict was a no-op.** `tree-sitter
+  generate` warned "unnecessary conflicts: return_type"; the grammar's own
+  comment said it was "retained pending audit." Audited: `type_expr`'s
+  `refined_type` alternative already carries `prec(1)`, which resolves the
+  `T where P` vs. `(T) where P` ambiguity between a type-level refinement and
+  `return_type`'s own trailing `where` deterministically at LR-table
+  construction — before any state is ever reached where GLR forking on
+  `return_type` would apply. Confirmed empirically, not just by the warning
+  going away: `src/parser.c` and `src/node-types.json` are byte-identical
+  with the declaration present or removed. Only `src/grammar.json`'s
+  recorded-conflicts metadata changed.
 
 ### Fixed
 
