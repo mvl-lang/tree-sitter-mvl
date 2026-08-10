@@ -854,10 +854,19 @@ export default grammar({
         $.set_literal
       ),
 
-    integer_literal: ($) => /[0-9]+/,
+    // Base-prefixed forms first — plain-decimal alternative must come last,
+    // since JS regex alternation takes the first matching branch, not the
+    // longest, and `0x1F`'s leading `0` would otherwise short-match there.
+    // `_` digit-group separators permitted after the first real digit in
+    // every form (mvl-lang/mvl-spec#38); a leading `_` is unreachable.
+    integer_literal: ($) =>
+      /0[xX][0-9a-fA-F][0-9a-fA-F_]*|0[bB][01][01_]*|0[oO][0-7][0-7_]*|[0-9][0-9_]*/,
 
-    // Float must be tried before integer (both start with digits).
-    float_literal: ($) => /[0-9]+\.[0-9]+/,
+    // Float must be tried before integer (both start with digits). A float
+    // either has a fractional part (exponent optional) or has no fractional
+    // part but does have an exponent — `1e10` is a valid float with no `.`.
+    float_literal: ($) =>
+      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?|[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*/,
 
     string_literal: ($) =>
       token(seq('"', repeat(choice(/[^"\\]/, /\\./)), '"')),

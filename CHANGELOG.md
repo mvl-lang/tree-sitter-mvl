@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.1.7] — 2026-08-10
+
+### Fixed
+
+- **`integer_literal`/`float_literal` never supported hex/binary/octal
+  literals, `_` digit-group separators, or scientific-notation exponents —
+  decimal-only regexes (`/[0-9]+/`, `/[0-9]+\.[0-9]+/`), a real parsing bug
+  independent of mvl-spec's EBNF documentation gap (mvl-lang/mvl-spec#38).
+  `0xFF`, `1_000`, and `1e10` would all misparse under this grammar (the
+  leading digit(s) matched as one token, the rest fell through as a
+  separate, spurious token). Rewrote both regexes to match the corrected
+  EBNF exactly: `integer_literal` gains `0x`/`0X`/`0b`/`0B`/`0o`/`0O`
+  prefixed alternatives (each requiring a real digit before any `_`
+  separator), `float_literal` gains an exponent suffix on both its
+  fractional-part branch and a new dot-less branch (`1e10` is a valid float
+  with no `.` at all). Base-prefixed alternatives are ordered before the
+  plain-decimal one — JS regex alternation takes the first matching branch,
+  not the longest, so `0x1F`'s leading `0` would otherwise short-match
+  there. 7 new corpus cases in `test/corpus/basics.txt` (50/50 passing).
+
 ### Added
 
 - **CI** — this repo had none. Three jobs: `generate` fails if `tree-sitter
