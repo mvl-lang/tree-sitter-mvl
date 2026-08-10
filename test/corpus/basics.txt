@@ -1238,3 +1238,136 @@ fn f() -> Point {
             (expr
               (literal
                 (integer_literal)))))))))
+
+===============================================================================
+Integer literal — underscore separators
+===============================================================================
+
+const N: Int = 1_000_000;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (integer_literal))))))
+
+===============================================================================
+Integer literal — hexadecimal
+===============================================================================
+
+const H: Int = 0xFF_FF;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (integer_literal))))))
+
+===============================================================================
+Integer literal — binary
+===============================================================================
+
+const B: Int = 0b1010_1010;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (integer_literal))))))
+
+===============================================================================
+Integer literal — octal
+===============================================================================
+
+const O: Int = 0o7_7;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (integer_literal))))))
+
+===============================================================================
+Float literal — underscore separators
+===============================================================================
+
+const F: Float = 1_234.5_67;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (float_literal))))))
+
+===============================================================================
+Float literal — exponent with fractional part
+===============================================================================
+
+const E1: Float = 1.5e10;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (float_literal))))))
+
+===============================================================================
+Float literal — exponent with sign, no fractional part
+===============================================================================
+
+const E2: Float = 1e-10;
+
+-------------------------------------------------------------------------------
+
+(program
+  (declaration
+    (const_decl
+      (identifier)
+      (type_expr
+        (base_type
+          (identifier)))
+      (expr
+        (literal
+          (float_literal))))))
